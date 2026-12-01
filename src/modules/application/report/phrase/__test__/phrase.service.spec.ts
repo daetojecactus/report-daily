@@ -7,6 +7,7 @@ import {
   SourceActionKind,
   SourceEventAction,
   SourceRefType,
+  SourceTargetType,
 } from 'src/modules/application/source/types/source.enums';
 import { Gender, JobRole } from 'src/modules/application/user/types/user.enums';
 import { ActivityAction, ActivityDetail } from '../../activity/types/activity.enums';
@@ -437,6 +438,44 @@ describe('PhraseService', () => {
     ).toBe('Worked on dependency updates in 3 projects: project-1, project-2, project-3');
   });
 
+  it('says what was approved and merged in a dependency update, alone and in several projects', () => {
+    const projects = [1, 2, 3].map((id) => ({ id, name: `project-${id}`, path: '', webUrl: '' }));
+    const update = (projectId: number) =>
+      othersMergeRequest({
+        projectId,
+        iid: projectId,
+        title: `chore(deps): update packages ${projectId}`,
+        sourceBranch: 'renovate/packages',
+        facts: [fact(SourceActionKind.APPROVED, at(14)), fact(SourceActionKind.MERGED, at(15))],
+      });
+    const service = createService();
+    const results = service.classify(
+      {
+        projects,
+        issues: [],
+        standaloneMergeRequests: projects.map(({ id }) => update(id)),
+        standalonePushes: [],
+        standaloneEvents: [],
+      },
+      { username: ME, role: JobRole.DEVELOPER },
+      createIndex(),
+    );
+    const [summary] = service.summarize(results, projects);
+
+    expect(describeLine(mergeRequestLine(update(1)))).toBe(
+      'Одобрил и влил обновление зависимостей «chore(deps): update packages 1»',
+    );
+    expect(
+      new PhraseService().summarize(
+        summary,
+        Gender.FEMALE,
+        new I18nService().getLocale(Language.RU),
+      ),
+    ).toBe(
+      'Одобрила и влила обновление зависимостей в 3 проектах: project-1, project-2, project-3',
+    );
+  });
+
   it('sums up the same branch started in several projects with its name', () => {
     const projects = [1, 2, 3].map((id) => ({
       id,
@@ -455,6 +494,7 @@ describe('PhraseService', () => {
           ref: 'restore-dev',
           refType: SourceRefType.BRANCH,
           mainBranch: false,
+          webUrl: null,
           events: [refEvent(at(11), SourceEventAction.PUSHED_NEW)],
         })),
         standaloneEvents: [],
@@ -487,6 +527,7 @@ describe('PhraseService', () => {
           ref: `restore-dev-${id}`,
           refType: SourceRefType.BRANCH,
           mainBranch: false,
+          webUrl: null,
           events: [refEvent(at(11), SourceEventAction.DELETED)],
         })),
         standaloneEvents: [],
@@ -571,6 +612,22 @@ describe('PhraseService', () => {
     expect(describeLine(issueLine(prioritized(12)), { role: JobRole.PROJECT_MANAGER })).toBe(
       'Назначил приоритет «Issue 12»',
     );
+  });
+
+  it('sums up the labels changed in several tasks', () => {
+    const labelled = [1, 2, 3].map((iid) =>
+      createIssue({
+        iid,
+        facts: [fact(SourceActionKind.LABEL_ADDED, at(10, iid), { value: 'team::web' })],
+      }),
+    );
+
+    expect(summarize(labelled, { gender: Gender.FEMALE })).toEqual([
+      'Обновила лейблы у 3 задач: #1, #2, #3',
+    ]);
+    expect(summarize(labelled, { language: Language.EN })).toEqual([
+      'Updated the labels of 3 tasks: #1, #2, #3',
+    ]);
   });
 
   it('sets a critical priority or raises a priority to critical', () => {
@@ -715,5 +772,63 @@ describe('PhraseService', () => {
         { role: JobRole.PROJECT_MANAGER },
       ),
     ).toBe('Обсудил детали задачи «Issue 12» · задача ждёт уточнений');
+  });
+
+  it('names comments on documentation, a created project, designs and linked merge requests', () => {
+    const event = (targetType: SourceTargetType, title: string, actionName: SourceEventAction) => ({
+      issue: null,
+      mergeRequests: [],
+      pushes: [],
+      event: {
+        projectId: 1,
+        targetType,
+        title,
+        webUrl: null,
+        events: [
+          {
+            id: 1,
+            projectId: 1,
+            actionName,
+            targetType: null,
+            targetTitle: title,
+            createdAt: at(10),
+          },
+        ],
+      },
+    });
+    const designs = (kind: SourceActionKind, opened = false) =>
+      issueLine(
+        createIssue({
+          facts: [...(opened ? [fact(SourceActionKind.OPENED, at(9))] : []), fact(kind, at(10))],
+        }),
+      );
+    const linked = (value: string) =>
+      mergeRequestLine(
+        createMergeRequest({ facts: [fact(SourceActionKind.LINKED, at(10), { value })] }),
+      );
+
+    expect(
+      describeLine(event(SourceTargetType.WIKI_PAGE, 'Runbook', SourceEventAction.COMMENTED), {
+        gender: Gender.FEMALE,
+      }),
+    ).toBe('Прокомментировала страницу документации «Runbook»');
+    expect(
+      describeLine(event(SourceTargetType.PROJECT, 'inference', SourceEventAction.CREATED), {
+        language: Language.EN,
+      }),
+    ).toBe('Created the project “inference”');
+    expect(describeLine(designs(SourceActionKind.DESIGNS_ADDED))).toBe('Добавил макеты «Issue 12»');
+    expect(describeLine(designs(SourceActionKind.DESIGNS_UPDATED))).toBe(
+      'Обновил макеты «Issue 12»',
+    );
+    expect(
+      describeLine(designs(SourceActionKind.DESIGNS_ADDED, true), { role: JobRole.SYSTEM_ANALYST }),
+    ).toBe('Создал задачу и добавил макеты «Issue 12»');
+    expect(describeLine(linked('blocked by'))).toBe(
+      'Отметил блокирующий мердж-реквест «Merge request 5»',
+    );
+    expect(describeLine(linked('blocking'), { language: Language.EN })).toBe(
+      'Linked merge requests “Merge request 5”',
+    );
   });
 });

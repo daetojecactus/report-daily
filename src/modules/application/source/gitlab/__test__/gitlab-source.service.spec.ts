@@ -317,6 +317,35 @@ describe('GitLabSourceService', () => {
     expect(grouped.standalonePushes).toEqual([]);
   });
 
+  it('leaves a push alone when the merge request of its branch was finished before the day', async () => {
+    const collectWith = (finished: Partial<ReturnType<typeof createMergeRequest>>) =>
+      collect(
+        createGitLab({
+          events: [pushEvent('alpha')],
+          mergeRequests: [createMergeRequest({ iid: 5, source_branch: 'alpha', ...finished })],
+        }),
+      );
+
+    const merged = await collectWith({
+      state: GitLabState.MERGED,
+      merged_at: '2026-07-20T10:00:00Z',
+    });
+    const closed = await collectWith({
+      state: GitLabState.CLOSED,
+      closed_at: '2026-07-30T10:00:00Z',
+    });
+    const today = await collectWith({
+      state: GitLabState.MERGED,
+      merged_at: `${REPORT_DATE}T15:00:00Z`,
+    });
+
+    expect(merged.standaloneMergeRequests).toEqual([]);
+    expect(merged.standalonePushes.map(({ ref }) => ref)).toEqual(['alpha']);
+    expect(closed.standalonePushes.map(({ ref }) => ref)).toEqual(['alpha']);
+    expect(today.standalonePushes).toEqual([]);
+    expect(today.standaloneMergeRequests.map(({ iid }) => iid)).toEqual([5]);
+  });
+
   it('keeps pushes to a work branch and marks pushes to the main branches', async () => {
     const gitlab = createGitLab({
       events: [
@@ -446,7 +475,7 @@ describe('GitLabSourceService', () => {
     expect(grouped.projects.map(({ path }) => path)).toEqual(['team/backend', 'team/frontend']);
   });
 
-  it('keeps wiki pages and milestones as lines and logs other events outside items', async () => {
+  it('keeps wiki pages, milestones and projects as lines and logs other events outside items', async () => {
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const target = (id: number, action: string, type: string, title: string) =>
       createEvent({
@@ -457,13 +486,31 @@ describe('GitLabSourceService', () => {
         target_iid: null,
         target_title: title,
       });
+    const comment = (id: number, noteableType: string, noteableId: number, title: string) =>
+      createEvent({
+        id,
+        action_name: 'commented on',
+        target_type: 'DiscussionNote',
+        target_id: id,
+        target_iid: id,
+        target_title: title,
+        note: {
+          body: 'A question',
+          noteable_type: noteableType,
+          noteable_id: noteableId,
+          noteable_iid: null,
+        },
+      });
     const gitlab = createGitLab({
       events: [
         target(1, 'updated', 'WikiPage::Meta', 'Runbook'),
         target(1, 'created', 'WikiPage::Meta', 'Runbook'),
+        comment(5, 'WikiPage::Meta', 1, 'Runbook'),
         target(2, 'opened', 'Milestone', 'Release 3'),
         createEvent({ id: 3, action_name: 'joined', target_type: null, target_iid: null }),
-        createEvent({ id: 4, action_name: 'created', target_type: 'Project', target_iid: null }),
+        target(4, 'created', 'Project', 'inference'),
+        target(6, 'added', 'DesignManagement::Design', 'start.png'),
+        comment(7, 'Commit', 70, 'fix: the form'),
       ],
     });
 
@@ -476,12 +523,13 @@ describe('GitLabSourceService', () => {
         events.map(({ actionName }) => actionName),
       ]),
     ).toEqual([
-      [SourceTargetType.WIKI_PAGE, 'Runbook', ['updated', 'created']],
+      [SourceTargetType.WIKI_PAGE, 'Runbook', ['updated', 'created', 'commented on']],
       [SourceTargetType.MILESTONE, 'Release 3', ['opened']],
+      [SourceTargetType.PROJECT, 'inference', ['created']],
     ]);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn).toHaveBeenCalledWith(
-      { actionName: 'created', targetType: 'Project' },
+      { actionName: 'commented on', targetType: 'Commit' },
       GitLabSourceMessages.UNKNOWN_EVENT,
     );
     warn.mockRestore();

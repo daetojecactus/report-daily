@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { SourceActionKind, SourceRefType } from 'src/modules/application/source/types/source.enums';
+import {
+  SourceActionKind,
+  SourceEventAction,
+  SourceRefType,
+  SourceTargetType,
+} from 'src/modules/application/source/types/source.enums';
 import type { GroupedDailyData } from 'src/modules/application/source/types/source-day.interface';
 import { JobRole } from 'src/modules/application/user/types/user.enums';
 import { ActivityAction, ActivityDetail, ActivityRule } from '../types/activity.enums';
@@ -71,6 +76,7 @@ describe('ActivityService', () => {
           ref: '9-spike',
           refType: SourceRefType.BRANCH,
           mainBranch: false,
+          webUrl: null,
           events: [{ ...pushEvent(at(12), []), actionName: 'pushed new' }],
         },
       ],
@@ -98,6 +104,7 @@ describe('ActivityService', () => {
               ref: '12-spike',
               refType: SourceRefType.BRANCH,
               mainBranch: false,
+              webUrl: null,
               events: [{ ...pushEvent(at(12), []), actionName: 'pushed new' }],
             },
           ],
@@ -152,5 +159,32 @@ describe('ActivityService', () => {
 
     expect(results.map(({ excluded }) => excluded)).toEqual([true, false]);
     expect(results[0].choice.main.action).toBe(ActivityAction.COMMENTED);
+  });
+
+  it('leaves out an event of a project with no action of the report', () => {
+    const event = (actionName: SourceEventAction) => ({
+      projectId: 1,
+      targetType: SourceTargetType.PROJECT,
+      title: 'inference',
+      webUrl: null,
+      events: [
+        {
+          id: 1,
+          projectId: 1,
+          actionName,
+          targetType: 'Project',
+          targetTitle: 'inference',
+          createdAt: at(10),
+        },
+      ],
+    });
+    const results = classify({
+      standaloneEvents: [event(SourceEventAction.CREATED), event(SourceEventAction.UPDATED)],
+    });
+
+    expect(results.map(({ choice, excluded }) => [choice.main.action, excluded])).toEqual([
+      [ActivityAction.CREATED, false],
+      [ActivityAction.STATE_ONLY, true],
+    ]);
   });
 });

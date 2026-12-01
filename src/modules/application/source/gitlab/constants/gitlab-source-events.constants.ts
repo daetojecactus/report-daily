@@ -22,6 +22,7 @@ export const GITLAB_SOURCE_ISSUE_TARGET_TYPES = new Set<string>([
 export const GITLAB_SOURCE_PROJECT_TARGET_TYPES = new Map<string, SourceTargetType>([
   [GitLabTargetType.WIKI_PAGE, SourceTargetType.WIKI_PAGE],
   [GitLabTargetType.MILESTONE, SourceTargetType.MILESTONE],
+  [GitLabTargetType.PROJECT, SourceTargetType.PROJECT],
 ]);
 
 export const GITLAB_SOURCE_WORK_ITEM_TYPES = new Map<string, WorkItemType>(
@@ -29,6 +30,8 @@ export const GITLAB_SOURCE_WORK_ITEM_TYPES = new Map<string, WorkItemType>(
 );
 
 export const GITLAB_SOURCE_KNOWN_EVENTS = new Set(['joined', 'left', 'expired']);
+
+export const GITLAB_SOURCE_KNOWN_TARGET_TYPES = new Set<string>([GitLabTargetType.DESIGN]);
 
 export const GITLAB_SOURCE_REF_TYPES: Record<GitLabRefType, SourceRefType> = {
   [GitLabRefType.BRANCH]: SourceRefType.BRANCH,

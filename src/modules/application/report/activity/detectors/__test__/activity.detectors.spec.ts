@@ -135,6 +135,8 @@ const PLACES: Record<SourceActionKind, [Place, Partial<SourceFact>][] | Activity
   ],
   [SourceActionKind.AUTO_MERGE_CANCELED]: [['own', {}]],
   [SourceActionKind.CHANGES_REQUESTED]: [['other', {}]],
+  [SourceActionKind.DESIGNS_ADDED]: [['issue', {}]],
+  [SourceActionKind.DESIGNS_UPDATED]: [['issue', {}]],
 };
 
 function placeFact(place: Place, item: SourceFact): ActivityLine {

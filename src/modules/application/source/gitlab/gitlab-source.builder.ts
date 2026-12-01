@@ -23,13 +23,21 @@ import type {
   GroupedMergeRequest,
   StandalonePush,
 } from '../types/source-day.interface';
-import { SourceRefType } from '../types/source.enums';
+import { SourceEventAction, SourceRefType, SourceTargetType } from '../types/source.enums';
 import {
   GITLAB_SOURCE_ITEM_STATES,
   GITLAB_SOURCE_LABEL_ACTIONS,
   GITLAB_SOURCE_REF_TYPES,
   GITLAB_SOURCE_WORK_ITEM_TYPES,
 } from './constants/gitlab-source-events.constants';
+import {
+  GITLAB_SOURCE_MILESTONES_PATH,
+  GITLAB_SOURCE_REF_LIST_PATHS,
+  GITLAB_SOURCE_REF_PATHS,
+  GITLAB_SOURCE_URL_PARENTHESES,
+  GITLAB_SOURCE_URL_PATH_SEPARATOR,
+  GITLAB_SOURCE_WIKIS_PATH,
+} from './constants/gitlab-source-urls.constants';
 import { GitLabSourceFacts } from './gitlab-source.facts';
 import { GitLabSourceHistory } from './gitlab-source.history';
 import { GitLabSourceNotes } from './gitlab-source.notes';
@@ -41,6 +49,7 @@ import type {
   SourceBuildContext,
   SourceEmployee,
   SourceEvents,
+  SourceTarget,
 } from './types/gitlab-source.interface';
 
 @Injectable()
@@ -57,10 +66,18 @@ export class GitLabSourceBuilder {
     employee: SourceEmployee,
     descriptionChanges: Map<number, SourceTextChange>,
   ): GroupedDailyData {
+    const standalonePushes = new Set(
+      [...activity.pushes, ...activity.directPushes].flatMap(({ events }) =>
+        events.map((event) => event.id),
+      ),
+    );
     const context: SourceBuildContext = {
       day,
       employee,
       pushCommits: activity.pushCommits,
+      standalonePushes,
+      lineCommits: this.findLineCommits(activity.pushCommits, standalonePushes),
+      projectUrls: new Map(activity.projects.map((project) => [project.id, project.web_url])),
       descriptionChanges,
       reciprocalNotes: this.findReciprocalNotes(activity, day, employee),
     };
@@ -81,14 +98,16 @@ export class GitLabSourceBuilder {
         ...activity.refs.map(({ target, events }) => ({
           ...target,
           mainBranch: false,
+          webUrl: this.toRefUrl(context, target.projectId, target.ref, target.refType, events),
           events: this.cleanEvents(events, context),
         })),
       ],
-      standaloneEvents: activity.targets.map(({ target, events }) => ({
-        projectId: target.projectId,
-        targetType: target.targetType,
-        title: target.title,
-        events: this.cleanEvents(events, context),
+      standaloneEvents: activity.targets.map((target) => ({
+        projectId: target.target.projectId,
+        targetType: target.target.targetType,
+        title: target.target.title,
+        webUrl: this.toTargetUrl(context, target),
+        events: this.cleanEvents(target.events, context),
       })),
     };
   }
@@ -103,8 +122,73 @@ export class GitLabSourceBuilder {
       ref: target.branch,
       refType: SourceRefType.BRANCH,
       mainBranch,
+      webUrl: this.toRefUrl(context, target.projectId, target.branch, SourceRefType.BRANCH, events),
       events: this.cleanEvents(events, context),
     };
+  }
+
+  private toRefUrl(
+    { projectUrls }: SourceBuildContext,
+    projectId: number,
+    ref: string | null,
+    refType: SourceRefType,
+    events: GitLabEvent[],
+  ) {
+    const projectUrl = projectUrls.get(projectId);
+    if (!projectUrl || this.findLatest(events)?.action_name === SourceEventAction.DELETED) {
+      return null;
+    }
+    return ref === null
+      ? `${projectUrl}${GITLAB_SOURCE_REF_LIST_PATHS[refType]}`
+      : `${projectUrl}${GITLAB_SOURCE_REF_PATHS[refType]}${this.toUrlPath(ref)}`;
+  }
+
+  private toTargetUrl(
+    { projectUrls }: SourceBuildContext,
+    { target, events }: SourceEvents<SourceTarget>,
+  ) {
+    const projectUrl = projectUrls.get(target.projectId);
+    if (!projectUrl || this.findLatest(events)?.action_name === SourceEventAction.DESTROYED) {
+      return null;
+    }
+    if (target.targetType === SourceTargetType.PROJECT) {
+      return projectUrl;
+    }
+    if (target.targetType === SourceTargetType.MILESTONE) {
+      const iid = events.find((event) => event.target_iid !== null)?.target_iid;
+      return iid ? `${projectUrl}${GITLAB_SOURCE_MILESTONES_PATH}${iid}` : null;
+    }
+    const slug = events.find((event) => event.wiki_page)?.wiki_page?.slug;
+    return slug ? `${projectUrl}${GITLAB_SOURCE_WIKIS_PATH}${this.toUrlPath(slug)}` : null;
+  }
+
+  private findLatest(events: GitLabEvent[]) {
+    return events
+      .toSorted((left, right) => Date.parse(left.created_at) - Date.parse(right.created_at))
+      .at(-1);
+  }
+
+  private toUrlPath(value: string) {
+    return value
+      .split(GITLAB_SOURCE_URL_PATH_SEPARATOR)
+      .map((part) =>
+        encodeURIComponent(part).replace(
+          GITLAB_SOURCE_URL_PARENTHESES,
+          (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+        ),
+      )
+      .join(GITLAB_SOURCE_URL_PATH_SEPARATOR);
+  }
+
+  private findLineCommits(
+    pushCommits: Map<number, GitLabPushCommits>,
+    standalonePushes: Set<number>,
+  ) {
+    return new Set(
+      [...pushCommits]
+        .filter(([eventId]) => !standalonePushes.has(eventId))
+        .flatMap(([, push]) => push.commits.map((commit) => commit.id)),
+    );
   }
 
   private findReciprocalNotes(activity: DayActivity, day: DayRange, employee: SourceEmployee) {
@@ -244,10 +328,7 @@ export class GitLabSourceBuilder {
     };
   }
 
-  private cleanEvents(
-    events: GitLabEvent[],
-    { pushCommits, day }: SourceBuildContext,
-  ): CleanEvent[] {
+  private cleanEvents(events: GitLabEvent[], context: SourceBuildContext): CleanEvent[] {
     return events.map((event) => ({
       id: event.id,
       projectId: event.project_id,
@@ -262,22 +343,29 @@ export class GitLabSourceBuilder {
         ref: event.push_data.ref,
         refCount: event.push_data.ref_count,
         commitTitle: event.push_data.commit_title,
-        commits: this.cleanCommits(pushCommits.get(event.id), day),
+        commits: this.cleanCommits(event.id, context),
       },
       noteBody: event.note?.body,
     }));
   }
 
-  private cleanCommits(push: GitLabPushCommits | undefined, day: DayRange) {
+  private cleanCommits(
+    eventId: number,
+    { pushCommits, standalonePushes, lineCommits, day }: SourceBuildContext,
+  ) {
+    const push = pushCommits.get(eventId);
     if (!push) {
       return [];
     }
+    const standalone = standalonePushes.has(eventId);
     return (push.rewritten ? this.findCreatedCommits(push.commits, day) : push.commits).map(
       (commit) => ({
         id: commit.id,
         title: commit.title,
         merge: (commit.parent_ids?.length ?? 0) > 1,
-        copied: push.rewritten && Date.parse(commit.authored_date ?? commit.created_at) < day.start,
+        copied:
+          (standalone && lineCommits.has(commit.id)) ||
+          (push.rewritten && Date.parse(commit.authored_date ?? commit.created_at) < day.start),
       }),
     );
   }

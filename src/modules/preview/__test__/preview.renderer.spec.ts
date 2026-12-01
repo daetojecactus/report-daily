@@ -65,6 +65,7 @@ describe('PreviewRenderer', () => {
           ref: '9-spike',
           refType: SourceRefType.BRANCH,
           mainBranch: false,
+          webUrl: null,
           events: [{ ...pushEvent(at(12), []), actionName: 'pushed new' }],
         },
       ],
@@ -95,6 +96,7 @@ describe('PreviewRenderer', () => {
               ref: '12-spike',
               refType: SourceRefType.BRANCH,
               mainBranch: false,
+              webUrl: null,
               events: [pushEvent(at(12))],
             },
           ],
@@ -120,6 +122,7 @@ describe('PreviewRenderer', () => {
           ref: 'v1.4.0',
           refType: SourceRefType.TAG,
           mainBranch: false,
+          webUrl: null,
           events: [
             refEvent(at(12), SourceEventAction.PUSHED_NEW, {
               refType: SourceRefType.TAG,
@@ -132,6 +135,7 @@ describe('PreviewRenderer', () => {
           ref: null,
           refType: SourceRefType.BRANCH,
           mainBranch: false,
+          webUrl: null,
           events: [
             refEvent(at(13), SourceEventAction.DELETED, {
               action: 'removed',
@@ -218,6 +222,7 @@ describe('PreviewRenderer', () => {
           projectId: 1,
           targetType: SourceTargetType.WIKI_PAGE,
           title: 'page-1',
+          webUrl: null,
           events: [{ ...pushEvent(at(10), []), actionName: 'updated', pushData: undefined }],
         },
       ],

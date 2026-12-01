@@ -14,7 +14,7 @@ import type {
 @Injectable()
 export class ActivityLifecycleDetector {
   detect(signals: ActivityLineSignals): ActivityCandidate[] {
-    const { own, ownMergeRequests, kind, endStates, line } = signals;
+    const { own, kind, endStates, line } = signals;
     const everyMergeRequest = line.mergeRequests.map((mergeRequest) => mergeRequest.iid);
     const closedByMerge = signals.dropped.some(
       (item) => item.rule === ActivityRule.CLOSED_BY_MERGE,
@@ -22,7 +22,7 @@ export class ActivityLifecycleDetector {
     const candidates: ActivityCandidate[] = [];
     for (const fact of own) {
       if (fact.kind === SourceActionKind.MERGED && fact.mergeRequestIid !== null) {
-        const ownWork = ownMergeRequests.includes(fact.mergeRequestIid);
+        const ownWork = this.isOwnMerge(signals, fact.mergeRequestIid);
         candidates.push(
           this.toCandidate(
             ownWork ? ActivityAction.MERGED : ActivityAction.MERGED_OTHER,
@@ -149,6 +149,13 @@ export class ActivityLifecycleDetector {
       ),
     );
     return [{ ...candidate, time: passed.fact.time }];
+  }
+
+  private isOwnMerge({ ownMergeRequests, pushes }: ActivityLineSignals, iid: number) {
+    return (
+      ownMergeRequests.includes(iid) ||
+      pushes.some((push) => push.mergeRequestIid === iid && !push.synced)
+    );
   }
 
   private isClosedByMergeRequest(fact: ActivityFact) {

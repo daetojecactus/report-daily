@@ -76,6 +76,11 @@ const OUTCOMES: PhraseRule[] = [
   { action: ActivityAction.MERGED, phrase: ReportPhrase.COMPLETED_BY_MERGE },
   {
     action: ActivityAction.MERGED_OTHER,
+    details: [ActivityDetail.WITH_APPROVAL, ActivityDetail.DEPENDENCIES],
+    phrase: ReportPhrase.DEPENDENCIES_APPROVED_AND_MERGED,
+  },
+  {
+    action: ActivityAction.MERGED_OTHER,
     details: [ActivityDetail.WITH_APPROVAL],
     phrase: ReportPhrase.APPROVED_AND_MERGED,
   },
@@ -385,6 +390,12 @@ const WORK: PhraseRule[] = [
     ] as const
   ).map(([detail, phrase]) => ({ action: ActivityAction.REQUIREMENTS, details: [detail], phrase })),
   { action: ActivityAction.REQUIREMENTS, phrase: ReportPhrase.DESCRIPTION_UPDATED },
+  {
+    action: ActivityAction.DESIGNED,
+    details: [ActivityDetail.CHANGED],
+    phrase: ReportPhrase.DESIGNS_UPDATED,
+  },
+  { action: ActivityAction.DESIGNED, phrase: ReportPhrase.DESIGNS_ADDED },
   { action: ActivityAction.DECOMPOSED, phrase: ReportPhrase.DECOMPOSED },
   {
     action: ActivityAction.DOCUMENTED,
@@ -439,6 +450,11 @@ const WORK: PhraseRule[] = [
 const PARTICIPATION: PhraseRule[] = [
   {
     action: ActivityAction.CREATED,
+    details: [ActivityDetail.PROJECT],
+    phrase: ReportPhrase.PROJECT_CREATED,
+  },
+  {
+    action: ActivityAction.CREATED,
     kinds: [TaskKind.MAINTENANCE],
     roles: ENGINEERS,
     phrase: ReportPhrase.TECH_DEBT_RECORDED,
@@ -451,6 +467,16 @@ const PARTICIPATION: PhraseRule[] = [
   },
   { action: ActivityAction.CREATED, phrase: ReportPhrase.TASK_CREATED },
   { action: ActivityAction.MOVED, phrase: ReportPhrase.MOVED_FROM_PROJECT },
+  {
+    action: ActivityAction.LINKED,
+    details: [ActivityDetail.MERGE_REQUEST, ActivityDetail.BLOCKED_BY],
+    phrase: ReportPhrase.MERGE_REQUEST_BLOCKER_MARKED,
+  },
+  {
+    action: ActivityAction.LINKED,
+    details: [ActivityDetail.MERGE_REQUEST],
+    phrase: ReportPhrase.MERGE_REQUESTS_LINKED,
+  },
   ...(
     [
       [ActivityDetail.DUPLICATE, ReportPhrase.DUPLICATE_MARKED],
@@ -513,6 +539,11 @@ const PARTICIPATION: PhraseRule[] = [
     ] as const
   ).map(([detail, phrase]) => ({ action: ActivityAction.DELETED, details: [detail], phrase })),
   { action: ActivityAction.DELETED, phrase: ReportPhrase.BRANCH_DELETED },
+  {
+    action: ActivityAction.COMMENTED,
+    details: [ActivityDetail.WIKI],
+    phrase: ReportPhrase.DOCUMENTATION_COMMENTED,
+  },
   {
     action: ActivityAction.COMMENTED,
     roles: MANAGERS,

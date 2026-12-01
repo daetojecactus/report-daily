@@ -4,6 +4,7 @@ import type { GitLabEvent } from 'src/modules/vendors/gitlab/types/gitlab-event.
 import {
   GITLAB_SOURCE_ISSUE_TARGET_TYPES,
   GITLAB_SOURCE_KNOWN_EVENTS,
+  GITLAB_SOURCE_KNOWN_TARGET_TYPES,
   GITLAB_SOURCE_PROJECT_TARGET_TYPES,
   GITLAB_SOURCE_REF_TYPES,
 } from './constants/gitlab-source-events.constants';
@@ -37,9 +38,8 @@ export class GitLabSourceEvents {
       const type = event.note?.noteable_type ?? event.target_type;
       const iid = event.note?.noteable_iid ?? event.target_iid;
       const push = event.push_data;
-      const targetType =
-        event.target_type && GITLAB_SOURCE_PROJECT_TARGET_TYPES.get(event.target_type);
-      if (projectId === null) {
+      const targetType = type === null ? undefined : GITLAB_SOURCE_PROJECT_TARGET_TYPES.get(type);
+      if (projectId === null || this.isKnown(event)) {
         this.logUnknown(event);
       } else if (iid !== null && type !== null && GITLAB_SOURCE_ISSUE_TARGET_TYPES.has(type)) {
         this.addEvent(groups.issues, { projectId, iid }, event);
@@ -50,9 +50,9 @@ export class GitLabSourceEvents {
       } else if (push) {
         const refType = GITLAB_SOURCE_REF_TYPES[push.ref_type];
         this.addEvent(groups.refs, { projectId, ref: push.ref, refType }, event);
-      } else if (targetType && !event.note) {
+      } else if (targetType) {
         const title = event.target_title ?? '';
-        const id = event.target_id ?? event.target_iid ?? title;
+        const id = event.note?.noteable_id ?? event.target_id ?? event.target_iid ?? title;
         this.addEvent(groups.targets, { projectId, targetType, id, title }, event);
       } else {
         this.logUnknown(event);
@@ -68,8 +68,16 @@ export class GitLabSourceEvents {
     }
   }
 
+  private isKnown(event: GitLabEvent) {
+    const type = event.note?.noteable_type ?? event.target_type;
+    return (
+      GITLAB_SOURCE_KNOWN_EVENTS.has(event.action_name) ||
+      (type !== null && GITLAB_SOURCE_KNOWN_TARGET_TYPES.has(type))
+    );
+  }
+
   private logUnknown(event: GitLabEvent) {
-    if (!GITLAB_SOURCE_KNOWN_EVENTS.has(event.action_name)) {
+    if (!this.isKnown(event)) {
       this.logger.warn(
         {
           actionName: event.action_name,

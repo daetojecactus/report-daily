@@ -53,6 +53,7 @@ export class ActivityService {
           signals.endFlags.includes(TaskFlag.EXCLUDE_FROM_REPORT) ||
           (choice.main.action === ActivityAction.STATE_ONLY &&
             (signals.dropped.some(({ rule }) => ACTIVITY_EXCLUDING_RULES.has(rule)) ||
+              line.event !== null ||
               this.isUntouched(signals))),
       };
     });

@@ -3,22 +3,28 @@ import type { SourceProject } from 'src/modules/application/source/types/source-
 import {
   ACTIVITY_SUMMARY_ACROSS_KEY,
   ACTIVITY_SUMMARY_ACTIONS,
+  ACTIVITY_SUMMARY_DEPENDENCY_DETAILS,
   ACTIVITY_SUMMARY_MIN_LINES,
   ACTIVITY_SUMMARY_MIN_PROJECTS,
 } from './constants/activity.constants';
 import { ActivityAction, ActivityDetail } from './types/activity.enums';
-import type { ActivityLine, ActivityResult, ActivitySummary } from './types/activity.interface';
+import type {
+  ActivityCandidate,
+  ActivityLine,
+  ActivityResult,
+  ActivitySummary,
+} from './types/activity.interface';
 
 @Injectable()
 export class ActivitySummaries {
   collect(results: ActivityResult[], projects: SourceProject[]): ActivitySummary[] {
     const groups = new Map<string, ActivityResult[]>();
     for (const result of results.filter((item) => this.isSummarized(item))) {
-      const { action, details } = result.choice.main;
+      const { action } = result.choice.main;
       const place = this.isAcrossProjects(result)
         ? [ACTIVITY_SUMMARY_ACROSS_KEY, this.toGroupName(result)]
         : [this.findProjectId(result.line)];
-      const key = [...place, action, ...details.toSorted()].join('|');
+      const key = [...place, action, ...this.toKeyDetails(result.choice.main)].join('|');
       groups.set(key, [...(groups.get(key) ?? []), result]);
     }
     return [...groups.values()].flatMap((group) => this.toSummary(group, projects));
@@ -81,10 +87,31 @@ export class ActivitySummaries {
 
   private isSummarized(result: ActivityResult) {
     const { choice, excluded } = result;
+    const dependencies = choice.main.details.includes(ActivityDetail.DEPENDENCIES);
     return (
       !excluded &&
-      (ACTIVITY_SUMMARY_ACTIONS.has(choice.main.action) || this.isAcrossProjects(result)) &&
-      choice.secondary.every((candidate) => candidate.action === ActivityAction.STATE_ONLY)
+      (ACTIVITY_SUMMARY_ACTIONS.has(choice.main.action) ||
+        this.isLabelsEdit(choice.main) ||
+        this.isAcrossProjects(result)) &&
+      choice.secondary.every(
+        (candidate) =>
+          candidate.action === ActivityAction.STATE_ONLY ||
+          (dependencies && candidate.details.includes(ActivityDetail.DEPENDENCIES)),
+      )
     );
+  }
+
+  private isLabelsEdit({ action, details }: ActivityCandidate) {
+    return (
+      action === ActivityAction.EDITED &&
+      details.length === 1 &&
+      details.includes(ActivityDetail.LABELS)
+    );
+  }
+
+  private toKeyDetails({ details }: ActivityCandidate) {
+    return details.includes(ActivityDetail.DEPENDENCIES)
+      ? details.filter((detail) => ACTIVITY_SUMMARY_DEPENDENCY_DETAILS.has(detail)).toSorted()
+      : details.toSorted();
   }
 }

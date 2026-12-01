@@ -32,6 +32,14 @@ export const ACTIVITY_TARGET_ACTIONS: Record<
         details: [ActivityDetail.WIKI],
       },
     ],
+    [
+      SourceEventAction.COMMENTED,
+      {
+        action: ActivityAction.COMMENTED,
+        weight: ACTIVITY_WEIGHTS.COMMENTED,
+        details: [ActivityDetail.WIKI],
+      },
+    ],
   ]),
   [SourceTargetType.MILESTONE]: new Map([
     [
@@ -64,6 +72,16 @@ export const ACTIVITY_TARGET_ACTIONS: Record<
         action: ActivityAction.DELETED,
         weight: ACTIVITY_WEIGHTS.DELETED,
         details: [ActivityDetail.MILESTONE],
+      },
+    ],
+  ]),
+  [SourceTargetType.PROJECT]: new Map([
+    [
+      SourceEventAction.CREATED,
+      {
+        action: ActivityAction.CREATED,
+        weight: ACTIVITY_WEIGHTS.PROJECT_CREATED,
+        details: [ActivityDetail.PROJECT],
       },
     ],
   ]),

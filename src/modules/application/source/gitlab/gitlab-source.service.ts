@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserSource } from 'src/modules/application/user/user-source/types/user-source.interface';
+import type { DayRange } from 'src/common/types/date.interface';
 import { getDayRange, isWithinDay } from 'src/common/utils/date.util';
 import type {
   GitLabIssue,
@@ -56,7 +57,7 @@ export class GitLabSourceService implements ActivitySource {
         ...groups.targets.values(),
       ].map(({ target }) => target.projectId),
     );
-    const mergeRequests = await this.loadMergeRequests(groups, projects);
+    const mergeRequests = await this.loadMergeRequests(groups, projects, day);
     const closingIssues = await this.loadClosingIssues(mergeRequests);
     const pushIssues = this.findPushIssues(groups, mergeRequests, projects);
     const links = this.linkMergeRequests(
@@ -98,7 +99,11 @@ export class GitLabSourceService implements ActivitySource {
     );
   }
 
-  private async loadMergeRequests(groups: SourceEventGroups, projects: Map<number, GitLabProject>) {
+  private async loadMergeRequests(
+    groups: SourceEventGroups,
+    projects: Map<number, GitLabProject>,
+    day: DayRange,
+  ) {
     const fromEvents = await Promise.all(
       [...groups.mergeRequests.values()].map(({ target }) =>
         this.gitlabService.findMergeRequest(target.projectId, target.iid),
@@ -127,11 +132,16 @@ export class GitLabSourceService implements ActivitySource {
     );
     for (const mergeRequest of fromBranches.filter((item) => item !== null)) {
       const key = this.gitlabSourceKeys.toItemKey(mergeRequest);
-      if (!groups.mergeRequests.has(key)) {
+      if (!groups.mergeRequests.has(key) && !this.isFinishedBefore(mergeRequest, day)) {
         mergeRequests.set(key, mergeRequest);
       }
     }
     return mergeRequests;
+  }
+
+  private isFinishedBefore(mergeRequest: GitLabMergeRequest, day: DayRange) {
+    const finishedAt = mergeRequest.merged_at ?? mergeRequest.closed_at;
+    return finishedAt ? Date.parse(finishedAt) < day.start : false;
   }
 
   private async loadClosingIssues(mergeRequests: Map<string, GitLabMergeRequest>) {

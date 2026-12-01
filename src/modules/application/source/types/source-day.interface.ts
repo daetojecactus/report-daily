@@ -70,6 +70,7 @@ export interface StandalonePush {
   ref: string | null;
   refType: SourceRefType;
   mainBranch: boolean;
+  webUrl: string | null;
   events: CleanEvent[];
 }
 
@@ -77,6 +78,7 @@ export interface StandaloneEvent {
   projectId: number;
   targetType: SourceTargetType;
   title: string;
+  webUrl: string | null;
   events: CleanEvent[];
 }
 

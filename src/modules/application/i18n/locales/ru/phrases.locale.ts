@@ -70,6 +70,10 @@ export const ruPhrases: PhrasesLocale = {
         male: 'Одобрил и влил',
         female: 'Одобрила и влила',
       },
+      [ReportPhrase.DEPENDENCIES_APPROVED_AND_MERGED]: {
+        male: 'Одобрил и влил обновление зависимостей',
+        female: 'Одобрила и влила обновление зависимостей',
+      },
       [ReportPhrase.DEPENDENCIES_MERGED]: {
         male: 'Влил обновление зависимостей',
         female: 'Влила обновление зависимостей',
@@ -370,6 +374,8 @@ export const ruPhrases: PhrasesLocale = {
         male: 'Обновил описание задачи',
         female: 'Обновила описание задачи',
       },
+      [ReportPhrase.DESIGNS_ADDED]: { male: 'Добавил макеты', female: 'Добавила макеты' },
+      [ReportPhrase.DESIGNS_UPDATED]: { male: 'Обновил макеты', female: 'Обновила макеты' },
       [ReportPhrase.DECOMPOSED]: {
         male: 'Декомпозировал задачу',
         female: 'Декомпозировала задачу',
@@ -377,6 +383,10 @@ export const ruPhrases: PhrasesLocale = {
       [ReportPhrase.DOCUMENTATION_PAGE_CREATED]: {
         male: 'Создал страницу документации',
         female: 'Создала страницу документации',
+      },
+      [ReportPhrase.DOCUMENTATION_COMMENTED]: {
+        male: 'Прокомментировал страницу документации',
+        female: 'Прокомментировала страницу документации',
       },
       [ReportPhrase.DOCUMENTATION_UPDATED]: {
         male: 'Обновил документацию',
@@ -419,6 +429,7 @@ export const ruPhrases: PhrasesLocale = {
         female: 'Запланировала фичу',
       },
       [ReportPhrase.TASK_CREATED]: { male: 'Создал задачу', female: 'Создала задачу' },
+      [ReportPhrase.PROJECT_CREATED]: { male: 'Создал проект', female: 'Создала проект' },
       [ReportPhrase.MOVED_FROM_PROJECT]: {
         male: 'Перенёс задачу из',
         female: 'Перенесла задачу из',
@@ -431,11 +442,19 @@ export const ruPhrases: PhrasesLocale = {
         male: 'Отметил блокирующую задачу',
         female: 'Отметила блокирующую задачу',
       },
+      [ReportPhrase.MERGE_REQUEST_BLOCKER_MARKED]: {
+        male: 'Отметил блокирующий мердж-реквест',
+        female: 'Отметила блокирующий мердж-реквест',
+      },
       [ReportPhrase.PARENT_SET]: {
         male: 'Указал родительскую задачу',
         female: 'Указала родительскую задачу',
       },
       [ReportPhrase.TASKS_LINKED]: { male: 'Связал задачи', female: 'Связала задачи' },
+      [ReportPhrase.MERGE_REQUESTS_LINKED]: {
+        male: 'Связал мердж-реквесты',
+        female: 'Связала мердж-реквесты',
+      },
       [ReportPhrase.SOLUTION_DISCUSSED]: {
         male: 'Обсуждал техническое решение',
         female: 'Обсуждала техническое решение',
@@ -559,6 +578,10 @@ export const ruPhrases: PhrasesLocale = {
         male: 'и передал в работу',
         female: 'и передала в работу',
       },
+      [PhraseContext.AND_DESIGNS_ADDED]: {
+        male: 'и добавил макеты',
+        female: 'и добавила макеты',
+      },
     },
     states: {
       [WorkflowState.BACKLOG]: 'в бэклоге',
@@ -680,6 +703,10 @@ export const ruPhrases: PhrasesLocale = {
       [ReportPhrase.MOVED_FROM_PROJECT]: (value) => ({
         male: `Перенёс ${tasks(value)} из других проектов`,
         female: `Перенесла ${tasks(value)} из других проектов`,
+      }),
+      [ReportPhrase.LABELS_UPDATED]: (value) => ({
+        male: `Обновил лейблы у ${ofTasks(value)}`,
+        female: `Обновила лейблы у ${ofTasks(value)}`,
       }),
     },
     summaryLine: (text, references) => `${text}: ${references}`,

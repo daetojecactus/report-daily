@@ -19,7 +19,10 @@ export const ACTIVITY_CONVENTIONAL_SUPPORTING_KINDS = new Set<TaskKind>([
 ]);
 
 export const ACTIVITY_TEST_COMMIT_PATTERN =
-  /(?<![\p{L}\p{N}_])(?:test|tests|testing|e2e|spec|specs|autotest|autotests|pom|fixture|fixtures|cypress|playwright|selenium|тест|тесты|автотест|автотесты)(?![\p{L}\p{N}_])/iu;
+  /(?<![\p{L}\p{N}_])(?:tests|autotests?|e2e|specs|test[\s-]?cases?|(?:unit|integration|api|ui|smoke|regression|load)[\s-]tests?|cypress|playwright|selenium|тест(?:ы|ов|ам|ами|ах|а|у|ом|е)?|автотест\p{L}*|юнит-тест\p{L}*|тест-кейс\p{L}*)(?![\p{L}\p{N}_-])/iu;
+
+export const ACTIVITY_TEST_SCOPE_PATTERN =
+  /^(?:tests?|e2e|specs?|autotests?|cypress|playwright|selenium)$/i;
 
 export const ACTIVITY_VERSION_TAG_PATTERN = /\d+\.\d+|(?:^|[^a-z])v\d+/i;
 

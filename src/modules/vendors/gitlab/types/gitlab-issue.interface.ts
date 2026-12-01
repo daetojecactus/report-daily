@@ -43,6 +43,8 @@ export interface GitLabMergeRequest {
   labels: string[];
   web_url: string;
   created_at: string;
+  merged_at?: string | null;
+  closed_at?: string | null;
   source_branch: string;
   target_branch: string;
   sha: string | null;
