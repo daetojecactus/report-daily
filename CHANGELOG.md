@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0](https://github.com/daetojecactus/report-daily/compare/v1.2.0...v1.3.0) (2026-12-01)
+
+
+### Features
+
+* **report:** report comments on wiki pages, designs, created projects and linked merge requests ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+* **report:** sum up label changes of three or more tasks of a project ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+* **template:** link the lines of pushes, wiki pages, milestones and projects ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+
+
+### Bug Fixes
+
+* **gitlab:** keep a push out of a merge request merged or closed before the day ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+* **report:** read a merge as a colleague's work when the employee is only the assignee of the merge request ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+* **report:** read the same commits pushed to another branch as a branch update ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+* **report:** say that tests were written only when every new commit of the day is about tests ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+* **report:** sum up dependency work across projects in one line ([da961bb](https://github.com/daetojecactus/report-daily/commit/da961bb5be9bc27bd6af09228985351d05d16321))
+
 ## [1.2.0](https://github.com/daetojecactus/report-daily/compare/v1.1.1...v1.2.0) (2026-11-22)
 
 
