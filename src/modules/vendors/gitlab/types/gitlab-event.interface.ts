@@ -14,7 +14,12 @@ export interface GitLabPushData {
 interface GitLabEventNote {
   body: string;
   noteable_type: string;
+  noteable_id?: number | null;
   noteable_iid: number | null;
+}
+
+interface GitLabEventWikiPage {
+  slug: string;
 }
 
 export interface GitLabEvent {
@@ -28,4 +33,5 @@ export interface GitLabEvent {
   created_at: string;
   push_data?: GitLabPushData;
   note?: GitLabEventNote;
+  wiki_page?: GitLabEventWikiPage;
 }

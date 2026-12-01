@@ -20,6 +20,8 @@ import {
   ACTIVITY_CONVENTIONAL_KINDS,
   ACTIVITY_CONVENTIONAL_PATTERN,
   ACTIVITY_CONVENTIONAL_SUPPORTING_KINDS,
+  ACTIVITY_TEST_COMMIT_PATTERN,
+  ACTIVITY_TEST_SCOPE_PATTERN,
 } from './constants/activity-patterns.constants';
 import {
   ACTIVITY_DELETE_ACTION,
@@ -59,7 +61,8 @@ export class ActivitySignals {
       .filter(
         (mergeRequest) =>
           mergeRequest.author === employee.username ||
-          mergeRequest.assignees.includes(employee.username),
+          (mergeRequest.assignees.includes(employee.username) &&
+            (line.issue?.assignees.includes(employee.username) ?? false)),
       )
       .map((mergeRequest) => mergeRequest.iid);
     const { own, dropped } = this.activityRules.clean(
@@ -126,6 +129,7 @@ export class ActivitySignals {
         line.mergeRequests.some((mergeRequest) =>
           ACTIVITY_DEPENDENCY_BRANCH_PATTERN.test(mergeRequest.sourceBranch),
         ),
+      tests: this.isTesting(pushes),
       dialog: this.hasDialog(own, others),
       engagement: EngagementLevel.OBSERVER,
     };
@@ -264,6 +268,24 @@ export class ActivitySignals {
     const total = entries.reduce((sum, [, value]) => sum + value, 0);
     const [best] = entries.toSorted((left, right) => right[1] - left[1]);
     return best && best[1] * 2 > total ? best[0] : null;
+  }
+
+  private isTesting(pushes: ActivityPush[]) {
+    const titles = pushes.filter((push) => !push.synced).flatMap((push) => push.commitTitles);
+    return titles.length > 0 && titles.every((title) => this.isTestTitle(title));
+  }
+
+  private isTestTitle(title: string) {
+    const match = ACTIVITY_CONVENTIONAL_PATTERN.exec(title);
+    if (!match) {
+      return ACTIVITY_TEST_COMMIT_PATTERN.test(title);
+    }
+    const [prefix, type, scope] = match;
+    return (
+      ACTIVITY_CONVENTIONAL_KINDS.get(type.toLowerCase()) === TaskKind.TEST_AUTOMATION ||
+      (scope !== undefined && ACTIVITY_TEST_SCOPE_PATTERN.test(scope)) ||
+      ACTIVITY_TEST_COMMIT_PATTERN.test(title.slice(prefix.length))
+    );
   }
 
   private toKindOfTitle(title: string) {

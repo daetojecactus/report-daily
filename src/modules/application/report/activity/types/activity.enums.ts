@@ -21,6 +21,7 @@ export enum ActivityAction {
   CODE = 'code',
   BRANCH_UPDATED = 'branch_updated',
   REQUIREMENTS = 'requirements',
+  DESIGNED = 'designed',
   DECOMPOSED = 'decomposed',
   DOCUMENTED = 'documented',
   PLANNED = 'planned',
@@ -105,6 +106,8 @@ export enum ActivityDetail {
   NEW_PAGE = 'new_page',
   WIKI = 'wiki',
   NEW_MILESTONE = 'new_milestone',
+  DESIGNS = 'designs',
+  PROJECT = 'project',
 }
 
 export enum EngagementLevel {

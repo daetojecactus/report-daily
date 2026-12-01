@@ -70,6 +70,33 @@ describe('ActivitySignals', () => {
     expect(kind(['update the form'])).toBeNull();
   });
 
+  it('sees work on tests only when every new commit of the day is about tests', () => {
+    const tests = (titles: string[]) =>
+      toSignals(
+        issueLine(
+          createIssue({
+            mergeRequests: [createMergeRequest({ events: [pushEvent(at(11), titles)] })],
+          }),
+        ),
+      ).tests;
+
+    expect(tests(['test: the payment form'])).toBe(true);
+    expect(tests(['fix(e2e): wait for the receipt', 'chore(tests): split the fixtures'])).toBe(
+      true,
+    );
+    expect(tests(['feat: add account tests', 'fix: flaky unit-tests'])).toBe(true);
+    expect(
+      tests(['Поправил тесты оплаты', 'Добавил автотесты корзины', 'add e2e for payments']),
+    ).toBe(true);
+    expect(tests(['Обновил тест-кейсы', 'add cypress specs'])).toBe(true);
+    expect(tests(['feat: test comment'])).toBe(false);
+    expect(tests(['feat: delete test page', 'chore: test node_modules image cache'])).toBe(false);
+    expect(tests(['test', 'testing the deploy', 'Настроил тест-стенд'])).toBe(false);
+    expect(tests(['wip: add logs for tests', 'wip: add error handling'])).toBe(false);
+    expect(tests(['fix: the build', 'test: the build'])).toBe(false);
+    expect(tests([])).toBe(false);
+  });
+
   it('takes the kind from the work item type only when the labels give none', () => {
     const kind = (workItemType: WorkItemType, labels: string[] = []) =>
       toSignals(issueLine(createIssue({ workItemType, labels }))).kind;
@@ -201,6 +228,20 @@ describe('ActivitySignals', () => {
         [SourceActionKind.APPROVED, 6],
       ]);
       expect(signals.ownMergeRequests).toEqual([5]);
+    });
+
+    it('keeps the approval of a merge request assignee when the task belongs to a colleague', () => {
+      const mergeRequest = othersMergeRequest({
+        assignees: [ME],
+        facts: [fact(SourceActionKind.APPROVED, at(11))],
+      });
+
+      const signals = toSignals(
+        issueLine(createIssue({ assignees: [OTHER], mergeRequests: [mergeRequest] })),
+      );
+
+      expect(signals.ownMergeRequests).toEqual([]);
+      expect(signals.own.map((item) => item.kind)).toEqual([SourceActionKind.APPROVED]);
     });
 
     it('drops removing oneself from the reviewers', () => {

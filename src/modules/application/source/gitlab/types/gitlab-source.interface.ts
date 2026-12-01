@@ -134,6 +134,9 @@ export interface SourceBuildContext {
   day: DayRange;
   employee: SourceEmployee;
   pushCommits: Map<number, GitLabPushCommits>;
+  standalonePushes: Set<number>;
+  lineCommits: Set<string>;
+  projectUrls: Map<number, string>;
   descriptionChanges: Map<number, SourceTextChange>;
   reciprocalNotes: Set<number>;
 }

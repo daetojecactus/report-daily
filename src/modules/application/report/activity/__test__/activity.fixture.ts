@@ -169,6 +169,7 @@ export function pushLine(overrides: Partial<StandalonePush> = {}): ActivityLine 
         ref: '12-login',
         refType: SourceRefType.BRANCH,
         mainBranch: false,
+        webUrl: null,
         events: [],
         ...overrides,
       },

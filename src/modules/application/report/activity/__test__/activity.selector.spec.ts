@@ -69,6 +69,8 @@ describe('ActivitySelector', () => {
       REQUIREMENTS_CORRECTED: ActivityTier.PARTICIPATION,
       DECOMPOSED: ActivityTier.WORK,
       DOCUMENTED: ActivityTier.WORK,
+      DESIGNED: ActivityTier.WORK,
+      PROJECT_CREATED: ActivityTier.WORK,
       TOOK_REVIEW: ActivityTier.WORK,
       ASSIGNED_REVIEW: ActivityTier.WORK,
       PLANNED: ActivityTier.WORK,

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Language } from 'src/modules/application/i18n/types/i18n.enums';
-import { SourceActionKind } from 'src/modules/application/source/types/source.enums';
+import {
+  SourceActionKind,
+  SourceEventAction,
+  SourceRefType,
+  SourceTargetType,
+} from 'src/modules/application/source/types/source.enums';
 import { JobRole } from 'src/modules/application/user/types/user.enums';
 import { ActivityAction, ActivityTier } from '../../activity/types/activity.enums';
 import {
@@ -201,6 +206,41 @@ describe('TemplateContext', () => {
     expect(context.projects.map(({ name, items }) => [name, items.length])).toEqual([
       ['project-1', 2],
       ['project-2', 1],
+    ]);
+  });
+
+  it('links a push without a merge request and a wiki page by their own pages', () => {
+    const branch = `${GITLAB_URL}/group/project-1/-/commits/restore-dev`;
+    const wiki = `${GITLAB_URL}/group/project-2/-/wikis/Runbook`;
+    const context = buildContext(
+      createDay({
+        standalonePushes: [
+          {
+            projectId: 1,
+            ref: 'restore-dev',
+            refType: SourceRefType.BRANCH,
+            mainBranch: false,
+            webUrl: branch,
+            events: [pushEvent(at(11))],
+          },
+        ],
+        standaloneEvents: [
+          {
+            projectId: 2,
+            targetType: SourceTargetType.WIKI_PAGE,
+            title: 'Runbook',
+            webUrl: wiki,
+            events: [
+              { ...pushEvent(at(12)), actionName: SourceEventAction.UPDATED, pushData: undefined },
+            ],
+          },
+        ],
+      }),
+    );
+
+    expect(context.items.map(({ type, url }) => [type, url])).toEqual([
+      [TemplateItemType.PUSH, branch],
+      [TemplateItemType.EVENT, wiki],
     ]);
   });
 

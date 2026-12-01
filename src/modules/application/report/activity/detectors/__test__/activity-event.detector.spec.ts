@@ -25,7 +25,7 @@ function line(targetType: SourceTargetType, events: CleanEvent[]): ActivityLine 
     issue: null,
     mergeRequests: [],
     pushes: [],
-    event: { projectId: 1, targetType, title: 'Runbook', events },
+    event: { projectId: 1, targetType, title: 'Runbook', webUrl: null, events },
   };
 }
 
@@ -48,6 +48,19 @@ describe('ActivityEventDetector', () => {
     expect(actions(SourceTargetType.WIKI_PAGE, [event(SourceEventAction.DESTROYED)])).toEqual([
       [ActivityAction.DELETED, 120, [ActivityDetail.WIKI]],
     ]);
+  });
+
+  it('comments on a wiki page and creates a project', () => {
+    expect(
+      actions(SourceTargetType.WIKI_PAGE, [
+        event(SourceEventAction.COMMENTED),
+        event(SourceEventAction.COMMENTED, at(11)),
+      ]),
+    ).toEqual([[ActivityAction.COMMENTED, 100, [ActivityDetail.WIKI]]]);
+    expect(actions(SourceTargetType.PROJECT, [event(SourceEventAction.CREATED)])).toEqual([
+      [ActivityAction.CREATED, 300, [ActivityDetail.PROJECT]],
+    ]);
+    expect(actions(SourceTargetType.PROJECT, [event(SourceEventAction.UPDATED)])).toEqual([]);
   });
 
   it('plans, closes, reopens and deletes a milestone', () => {

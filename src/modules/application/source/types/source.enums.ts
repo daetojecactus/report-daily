@@ -31,6 +31,7 @@ export enum WorkItemType {
 export enum SourceTargetType {
   WIKI_PAGE = 'wiki_page',
   MILESTONE = 'milestone',
+  PROJECT = 'project',
 }
 
 export enum SourceEventAction {
@@ -45,6 +46,7 @@ export enum SourceEventAction {
   DELETED = 'deleted',
   UPDATED = 'updated',
   DESTROYED = 'destroyed',
+  COMMENTED = 'commented on',
 }
 
 export enum SourceActionKind {
@@ -92,4 +94,6 @@ export enum SourceActionKind {
   AUTO_MERGE_SET = 'auto_merge_set',
   AUTO_MERGE_CANCELED = 'auto_merge_canceled',
   CHANGES_REQUESTED = 'changes_requested',
+  DESIGNS_ADDED = 'designs_added',
+  DESIGNS_UPDATED = 'designs_updated',
 }

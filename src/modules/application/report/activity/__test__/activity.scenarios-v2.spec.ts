@@ -183,6 +183,7 @@ const SCENARIOS: Scenario[] = [
           ref: '12-login',
           refType: SourceRefType.BRANCH,
           mainBranch: false,
+          webUrl: null,
           events: [{ ...pushEvent(at(11)), actionName: SourceEventAction.PUSHED_NEW }],
         },
       ],
@@ -371,9 +372,9 @@ const SCENARIOS: Scenario[] = [
   },
   {
     id: '6.2',
-    name: 'tests found in the commits of a push',
+    name: 'one test commit among others is work on the code',
     role: QA,
-    verdict: 'proposed',
+    verdict: 'changed',
     line: withMergeRequest(
       createMergeRequest({
         events: [
@@ -388,7 +389,36 @@ const SCENARIOS: Scenario[] = [
         ],
       }),
     ),
+    main: { action: ActivityAction.CODE, details: [] },
+    signals: { tests: false },
+  },
+  {
+    id: '6.2',
+    name: 'every new commit of the day is about tests',
+    role: DEVELOPER,
+    verdict: 'changed',
+    line: withMergeRequest(
+      createMergeRequest({
+        events: [
+          pushEvent(at(11), ['test: cover the payment form', 'fix(e2e): wait for the receipt']),
+        ],
+      }),
+    ),
     main: { action: ActivityAction.CODE, details: [ActivityDetail.TESTS] },
+    signals: { tests: true },
+  },
+  {
+    id: '6.2',
+    name: 'a lone word test in a feature commit is not about tests',
+    role: DEVELOPER,
+    verdict: 'changed',
+    line: withMergeRequest(
+      createMergeRequest({
+        events: [pushEvent(at(11), ['feat: test comment', 'feat: delete test page'])],
+      }),
+    ),
+    main: { action: ActivityAction.CODE, details: [] },
+    signals: { tests: false },
   },
   {
     id: '5.11',
@@ -509,6 +539,6 @@ describe('V2 scenarios in the action engine', () => {
         (total, { verdict }) => ({ ...total, [verdict]: (total[verdict] ?? 0) + 1 }),
         {},
       ),
-    ).toEqual({ proposed: 27, phrase: 4, changed: 1 });
+    ).toEqual({ proposed: 26, phrase: 4, changed: 4 });
   });
 });

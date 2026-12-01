@@ -14,7 +14,6 @@ import {
   ACTIVITY_DAY_MS,
   ACTIVITY_RESUMED_WORK_DAYS,
 } from '../constants/activity-windows.constants';
-import { ACTIVITY_TEST_COMMIT_PATTERN } from '../constants/activity-patterns.constants';
 import { ActivityAction, ActivityDetail, EngagementLevel } from '../types/activity.enums';
 import type {
   ActivityCandidate,
@@ -112,7 +111,7 @@ export class ActivityCodeDetector {
   }
 
   private toCodeDetails(signals: ActivityLineSignals, facts: ActivityFact[]) {
-    const { pushes, removedFlags, line, kind } = signals;
+    const { removedFlags, line, kind } = signals;
     const firstPush = this.findFirstPush(signals, facts);
     const worked = this.findWorkedMergeRequests(signals, facts);
     const rules: [ActivityDetail, boolean][] = [
@@ -126,12 +125,7 @@ export class ActivityCodeDetector {
       ],
       [ActivityDetail.AFTER_QA, signals.returnedAt !== null && signals.returnedAt < firstPush],
       [ActivityDetail.REBASE, removedFlags.includes(TaskFlag.NEEDS_REBASE)],
-      [
-        ActivityDetail.TESTS,
-        pushes.some((push) =>
-          push.commitTitles.some((title) => ACTIVITY_TEST_COMMIT_PATTERN.test(title)),
-        ),
-      ],
+      [ActivityDetail.TESTS, signals.tests],
       [ActivityDetail.STARTED, this.isStarted(signals, facts)],
       [
         ActivityDetail.RESUMED,

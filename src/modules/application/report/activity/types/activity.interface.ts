@@ -86,6 +86,7 @@ export interface ActivityLineSignals {
   lastCommitAt: number | null;
   returnedAt: number | null;
   dependencies: boolean;
+  tests: boolean;
   dialog: boolean;
   engagement: EngagementLevel;
 }

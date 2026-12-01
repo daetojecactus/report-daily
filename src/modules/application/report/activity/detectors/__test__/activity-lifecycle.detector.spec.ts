@@ -32,6 +32,36 @@ describe('ActivityLifecycleDetector', () => {
     ]);
   });
 
+  it('merges the work of a colleague when the employee is only the assignee of the merge request', () => {
+    const merged = (
+      overrides: Parameters<typeof othersMergeRequest>[0],
+      issueAssignees: string[],
+    ) =>
+      summarize(
+        detect(
+          issueLine(
+            createIssue({
+              assignees: issueAssignees,
+              mergeRequests: [
+                othersMergeRequest({
+                  assignees: [ME],
+                  facts: [fact(SourceActionKind.MERGED, at(15))],
+                  ...overrides,
+                }),
+              ],
+            }),
+          ),
+        ),
+      ).map(({ action }) => action);
+
+    expect(merged({}, [OTHER])).toEqual([ActivityAction.MERGED_OTHER]);
+    expect(merged({}, [ME])).toEqual([ActivityAction.MERGED]);
+    expect(merged({ events: [pushEvent(at(11), ['fix: the receipt total'])] }, [OTHER])).toEqual([
+      ActivityAction.MERGED,
+      ActivityAction.CODE,
+    ]);
+  });
+
   it('detects closing, reopening and closing a merge request without merging', () => {
     const mergeRequest = createMergeRequest({ facts: [fact(SourceActionKind.CLOSED, at(14))] });
     const issue = createIssue({

@@ -10,6 +10,7 @@ export const PHRASE_CONTEXTS: [ActivityDetail, PhraseContext][] = [
   [ActivityDetail.AFTER_REVIEW, PhraseContext.AFTER_REVIEW],
   [ActivityDetail.AUTO_MERGE, PhraseContext.AUTO_MERGE],
   [ActivityDetail.AFTER_DISCUSSION, PhraseContext.AFTER_DISCUSSION],
+  [ActivityDetail.DESIGNS, PhraseContext.AND_DESIGNS_ADDED],
 ];
 
 export const PHRASE_STATE_CONTEXTS = new Map<WorkflowState, PhraseContext>([
@@ -24,6 +25,7 @@ export const PHRASE_CONTEXT_ACTIONS = new Set<ActivityAction>([
   ActivityAction.COMPLETED,
   ActivityAction.PASSED,
   ActivityAction.REQUIREMENTS,
+  ActivityAction.CREATED,
 ]);
 
 export const PHRASE_CONTEXT_PARTS = new Map<PhraseContext, ActivityAction>([
@@ -99,6 +101,7 @@ export const PHRASE_SUMMARIES = [
   ReportPhrase.TASK_LEFT,
   ReportPhrase.ASSIGNEE_REMOVED,
   ReportPhrase.MOVED_FROM_PROJECT,
+  ReportPhrase.LABELS_UPDATED,
 ] as const;
 
 export const PHRASE_ACROSS_PLURALS = new Map<ReportPhrase, ReportPhrase>([

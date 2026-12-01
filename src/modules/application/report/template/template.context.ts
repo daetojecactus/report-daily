@@ -159,7 +159,13 @@ export class TemplateContext {
       state: signals.endStates.at(-1) ?? null,
       type: this.toType(line),
       ref: this.phraseService.findReference(line) ?? line.pushes.at(0)?.ref ?? null,
-      url: this.toUrl(line.issue?.webUrl ?? line.mergeRequests.at(0)?.webUrl ?? null),
+      url: this.toUrl(
+        line.issue?.webUrl ??
+          line.mergeRequests.at(0)?.webUrl ??
+          line.event?.webUrl ??
+          line.pushes.at(0)?.webUrl ??
+          null,
+      ),
       projectName,
     };
   }

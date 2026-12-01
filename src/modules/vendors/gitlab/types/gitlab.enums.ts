@@ -4,6 +4,8 @@ export enum GitLabTargetType {
   MERGE_REQUEST = 'MergeRequest',
   WIKI_PAGE = 'WikiPage::Meta',
   MILESTONE = 'Milestone',
+  PROJECT = 'Project',
+  DESIGN = 'DesignManagement::Design',
 }
 
 export enum GitLabState {

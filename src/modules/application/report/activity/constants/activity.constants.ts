@@ -8,6 +8,11 @@ export const ACTIVITY_SUMMARY_ACTIONS = new Set<ActivityAction>([
   ActivityAction.MOVED,
 ]);
 
+export const ACTIVITY_SUMMARY_DEPENDENCY_DETAILS = new Set<ActivityDetail>([
+  ActivityDetail.DEPENDENCIES,
+  ActivityDetail.WITH_APPROVAL,
+]);
+
 export const ACTIVITY_SUMMARY_MIN_LINES = 3;
 
 export const ACTIVITY_SUMMARY_MIN_PROJECTS = 2;

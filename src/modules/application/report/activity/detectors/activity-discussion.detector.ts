@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { SourceActionKind } from 'src/modules/application/source/types/source.enums';
 import type { SourceTextChange } from 'src/modules/application/source/types/source.interface';
 import type { WorkflowState } from 'src/modules/application/trait/types/trait.enums';
-import { ACTIVITY_COMMENT_FACTS } from '../constants/activity-facts.constants';
+import {
+  ACTIVITY_COMMENT_FACTS,
+  ACTIVITY_DESIGN_FACTS,
+} from '../constants/activity-facts.constants';
 import {
   ACTIVITY_DESCRIPTION_REWORK,
   ACTIVITY_DESCRIPTION_SMALL,
@@ -45,6 +48,19 @@ export class ActivityDiscussionDetector {
               ? [ActivityDetail.AFTER_DISCUSSION]
               : []),
           ],
+        ),
+      );
+    }
+    const designs = own.filter((fact) => ACTIVITY_DESIGN_FACTS.has(fact.kind));
+    if (designs.length) {
+      candidates.push(
+        this.toCandidate(
+          ActivityAction.DESIGNED,
+          ACTIVITY_WEIGHTS.DESIGNED,
+          designs,
+          designs.every((fact) => fact.kind === SourceActionKind.DESIGNS_UPDATED)
+            ? [ActivityDetail.CHANGED]
+            : [],
         ),
       );
     }

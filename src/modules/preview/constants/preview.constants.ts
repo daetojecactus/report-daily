@@ -31,6 +31,7 @@ export const PREVIEW_HOUR_SECONDS = 60 * 60;
 export const PREVIEW_TARGET_NAMES: Record<SourceTargetType, string> = {
   [SourceTargetType.WIKI_PAGE]: 'Wiki page',
   [SourceTargetType.MILESTONE]: 'Milestone',
+  [SourceTargetType.PROJECT]: 'Project',
 };
 
 export const PREVIEW_FIXTURE_EXTENSION = '.json';

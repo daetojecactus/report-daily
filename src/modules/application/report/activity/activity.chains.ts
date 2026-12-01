@@ -87,6 +87,13 @@ export class ActivityChains {
       },
       {
         isHead: (candidate) =>
+          candidate.action === ActivityAction.CREATED ||
+          candidate.action === ActivityAction.REQUIREMENTS,
+        isPart: (candidate) => candidate.action === ActivityAction.DESIGNED,
+        details: () => [ActivityDetail.DESIGNS],
+      },
+      {
+        isHead: (candidate) =>
           candidate.action === ActivityAction.REQUIREMENTS &&
           !candidate.details.includes(ActivityDetail.CORRECTED),
         isPart: (candidate, head) =>

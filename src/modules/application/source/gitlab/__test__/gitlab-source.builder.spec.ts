@@ -10,7 +10,13 @@ import type { GitLabMergeRequest } from 'src/modules/vendors/gitlab/types/gitlab
 import type { GitLabNote } from 'src/modules/vendors/gitlab/types/gitlab-history.interface';
 import type { GitLabCommit } from 'src/modules/vendors/gitlab/types/gitlab.interface';
 import { SOURCE_CLOSED_BY_MERGE_REQUEST } from '../../constants/source.constants';
-import { ItemState, SourceActionKind, SourceRefType, WorkItemType } from '../../types/source.enums';
+import {
+  ItemState,
+  SourceActionKind,
+  SourceRefType,
+  SourceTargetType,
+  WorkItemType,
+} from '../../types/source.enums';
 import { GitLabSourceMessages } from '../constants/gitlab-source.messages';
 import type {
   IssueActivity,
@@ -376,6 +382,105 @@ describe('GitLabSourceBuilder', () => {
     ).toEqual([['v1.4.0', SourceRefType.TAG, false, [SourceRefType.TAG]]]);
   });
 
+  it('links pushes, wiki pages, milestones and projects to their pages unless they are gone', () => {
+    const ref = (
+      id: number,
+      action: string,
+      refType: GitLabRefType,
+      name: string | null,
+      at: string,
+    ) =>
+      createEvent({
+        id,
+        action_name: action,
+        created_at: `${REPORT_DATE}T${at}:00.000Z`,
+        push_data: {
+          action: 'pushed',
+          ref_type: refType,
+          ref: name,
+          ref_count: name === null ? 3 : null,
+          commit_count: 0,
+          commit_from: null,
+          commit_to: null,
+          commit_title: null,
+        },
+      });
+    const target = (id: number, action: string, type: string, overrides = {}) =>
+      createEvent({ id, action_name: action, target_type: type, target_iid: null, ...overrides });
+    const grouped = createBuilder().build(
+      {
+        projects: [createProject()],
+        issues: [],
+        mergeRequests: [],
+        pushes: [
+          {
+            target: { projectId: 1, branch: 'feature/form (v2)' },
+            events: [ref(1, 'pushed to', GitLabRefType.BRANCH, 'feature/form (v2)', '10:00')],
+          },
+          {
+            target: { projectId: 1, branch: 'old' },
+            events: [
+              ref(2, 'pushed to', GitLabRefType.BRANCH, 'old', '10:00'),
+              ref(3, 'deleted', GitLabRefType.BRANCH, 'old', '11:00'),
+            ],
+          },
+        ],
+        directPushes: [],
+        refs: [
+          {
+            target: { projectId: 1, ref: 'v1.4.0', refType: SourceRefType.TAG },
+            events: [ref(4, 'pushed new', GitLabRefType.TAG, 'v1.4.0', '10:00')],
+          },
+          {
+            target: { projectId: 1, ref: null, refType: SourceRefType.BRANCH },
+            events: [ref(5, 'pushed to', GitLabRefType.BRANCH, null, '10:00')],
+          },
+        ],
+        targets: [
+          {
+            target: {
+              projectId: 1,
+              targetType: SourceTargetType.WIKI_PAGE,
+              id: 7,
+              title: 'Run book',
+            },
+            events: [target(7, 'updated', 'WikiPage::Meta', { wiki_page: { slug: 'Run-book' } })],
+          },
+          {
+            target: { projectId: 1, targetType: SourceTargetType.MILESTONE, id: 8, title: 'R3' },
+            events: [target(8, 'opened', 'Milestone', { target_iid: 3 })],
+          },
+          {
+            target: { projectId: 1, targetType: SourceTargetType.PROJECT, id: 1, title: 'backend' },
+            events: [target(9, 'created', 'Project')],
+          },
+          {
+            target: { projectId: 1, targetType: SourceTargetType.WIKI_PAGE, id: 10, title: 'Old' },
+            events: [target(10, 'destroyed', 'WikiPage::Meta', { wiki_page: { slug: 'Old' } })],
+          },
+        ],
+        pushCommits: new Map(),
+      },
+      DAY,
+      { id: EMPLOYEE.id, username: USERNAME },
+      new Map(),
+    );
+    const url = 'https://gitlab.example.com/team/backend';
+
+    expect(grouped.standalonePushes.map(({ webUrl }) => webUrl)).toEqual([
+      `${url}/-/commits/feature/form%20%28v2%29`,
+      null,
+      `${url}/-/tags/v1.4.0`,
+      `${url}/-/branches`,
+    ]);
+    expect(grouped.standaloneEvents.map(({ webUrl }) => webUrl)).toEqual([
+      `${url}/-/wikis/Run-book`,
+      `${url}/-/milestones/3`,
+      url,
+      null,
+    ]);
+  });
+
   it('nests merge requests in their issue and cleans pushes and projects', () => {
     const push = createEvent({
       id: 7,
@@ -465,6 +570,7 @@ describe('GitLabSourceBuilder', () => {
         ref: 'hotfix',
         refType: SourceRefType.BRANCH,
         mainBranch: false,
+        webUrl: 'https://gitlab.example.com/team/backend/-/commits/hotfix',
         events: [
           {
             id: 7,
@@ -546,6 +652,60 @@ describe('GitLabSourceBuilder', () => {
       { commitCount: 3, commits: [] },
     ]);
   });
+  it('marks the commits of a branch alone as copies when a merge request got them that day', () => {
+    const push = (id: number, ref: string) =>
+      createEvent({
+        id,
+        action_name: 'pushed to',
+        push_data: {
+          action: 'pushed',
+          ref_type: GitLabRefType.BRANCH,
+          ref_count: null,
+          ref,
+          commit_count: 2,
+          commit_from: 'aaa',
+          commit_to: 'bbb',
+          commit_title: 'feat: the form',
+        },
+      });
+    const form = createCommit(`${REPORT_DATE}T09:00:00.000Z`, 'feat: the form');
+    const fix = createCommit(`${REPORT_DATE}T10:00:00.000Z`, 'fix: the stand');
+
+    const grouped = createBuilder().build(
+      {
+        projects: [createProject()],
+        issues: [],
+        mergeRequests: [
+          toActivity(createMergeRequest({ iid: 5 }), { events: [push(7, '12-form')] }),
+        ],
+        pushes: [{ target: { projectId: 1, branch: 'alpha' }, events: [push(8, 'alpha')] }],
+        directPushes: [],
+        refs: [],
+        targets: [],
+        pushCommits: new Map([
+          [7, { commits: [form], rewritten: false }],
+          [8, { commits: [form, fix], rewritten: false }],
+        ]),
+      },
+      DAY,
+      { id: EMPLOYEE.id, username: USERNAME },
+      new Map(),
+    );
+
+    expect(
+      grouped.standaloneMergeRequests[0].events[0].pushData?.commits.map(({ copied }) => copied),
+    ).toEqual([false]);
+    expect(
+      grouped.standalonePushes[0].events[0].pushData?.commits.map(({ title, copied }) => [
+        title,
+        copied,
+      ]),
+    ).toEqual([
+      ['feat: the form', true],
+      ['fix: the stand', false],
+    ]);
+  });
+
   it('keeps the commits a rewriting push made on the day and marks the ones it copied', () => {
     const commit = (id: string, authored: string, committed: string, committer = 'me@x') => ({
       id,
@@ -911,6 +1071,36 @@ describe('GitLabSourceBuilder', () => {
         action(SourceActionKind.DUPLICATE_MARKED, 16),
         action(SourceActionKind.LINKED, 17, 'duplicate'),
       ]);
+    });
+
+    it('reads designs of an issue and blocking merge requests without logging the known notes', () => {
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      const issue = buildIssue({
+        notes: [
+          ownNote('added [1 design](/team/backend/-/issues/12/designs?version=215)', 9),
+          ownNote('added [9 designs](/team/backend/-/issues/12/designs?version=217)', 10),
+          ownNote('updated [2 designs](/team/backend/-/issues/12/designs?version=218)', 11),
+          ownNote('removed [1 design](/team/backend/-/issues/12/designs?version=219)', 12),
+        ],
+      });
+      const mergeRequest = buildMergeRequest(createMergeRequest(), {
+        notes: [
+          ownNote('marked this merge request as blocking team/backend!7', 9),
+          ownNote('marked this merge request as blocked by !8', 10),
+        ],
+      });
+
+      expect(toOwn(issue.facts)).toEqual([
+        action(SourceActionKind.DESIGNS_ADDED, 9),
+        action(SourceActionKind.DESIGNS_ADDED, 10),
+        action(SourceActionKind.DESIGNS_UPDATED, 11),
+      ]);
+      expect(toOwn(mergeRequest.facts)).toEqual([
+        action(SourceActionKind.LINKED, 9, 'blocking'),
+        action(SourceActionKind.LINKED, 10, 'blocked by'),
+      ]);
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
     });
 
     it('logs only the system notes it neither reads nor knows, by their shape', () => {

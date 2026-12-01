@@ -20,12 +20,19 @@ export class ActivityLinkDetector {
       ...of(SourceActionKind.LINKED),
       ...(closed ? [] : of(SourceActionKind.DUPLICATE_MARKED)),
     ];
-    return [
-      this.toCandidate(ActivityAction.LINKED, ACTIVITY_WEIGHTS.LINKED, links, (fact) =>
+    const linked = this.toCandidate(
+      ActivityAction.LINKED,
+      ACTIVITY_WEIGHTS.LINKED,
+      links,
+      (fact) =>
         fact.kind === SourceActionKind.DUPLICATE_MARKED
           ? ActivityDetail.DUPLICATE
           : ACTIVITY_LINK_DETAILS.get(fact.value ?? ''),
-      ),
+    );
+    return [
+      linked && links.every((fact) => fact.mergeRequestIid !== null)
+        ? { ...linked, details: [...linked.details, ActivityDetail.MERGE_REQUEST] }
+        : linked,
       this.toCandidate(
         ActivityAction.DECOMPOSED,
         ACTIVITY_WEIGHTS.DECOMPOSED,

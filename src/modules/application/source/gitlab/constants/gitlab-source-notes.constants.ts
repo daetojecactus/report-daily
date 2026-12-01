@@ -52,7 +52,7 @@ export const GITLAB_SOURCE_NOTE_ACTIONS: SourceNoteAction[] = [
   { pattern: GITLAB_SOURCE_COMMIT_MENTION_PATTERN, kind: SourceActionKind.COMMIT_MENTIONED },
   {
     pattern:
-      /^marked (?:this (?:issue|item|work item|task|incident) )?as (related to|blocking|blocked by)\b/,
+      /^marked (?:this (?:issue|item|work item|task|incident|merge request) )?as (related to|blocking|blocked by)\b/,
     kind: SourceActionKind.LINKED,
   },
   { pattern: /^added .+? as (parent)\b/, kind: SourceActionKind.LINKED },
@@ -69,6 +69,8 @@ export const GITLAB_SOURCE_NOTE_ACTIONS: SourceNoteAction[] = [
     pattern: /^marked this (?:issue|item|work item|task|incident) as a duplicate of\b/,
     kind: SourceActionKind.DUPLICATE_MARKED,
   },
+  { pattern: /^added \[\d+ designs?\]/, kind: SourceActionKind.DESIGNS_ADDED },
+  { pattern: /^updated \[\d+ designs?\]/, kind: SourceActionKind.DESIGNS_UPDATED },
 ];
 
 export const GITLAB_SOURCE_KNOWN_NOTES = [
@@ -88,6 +90,7 @@ export const GITLAB_SOURCE_KNOWN_NOTES = [
   /^(?:changed|removed) time estimate\b/,
   /^aborted the automatic merge\b/,
   /^deleted the .+ branch\. This merge request now targets\b/,
+  /^removed \[\d+ designs?\]/,
 ];
 
 export const GITLAB_SOURCE_LINK_KINDS = new Set<SourceActionKind>([

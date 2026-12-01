@@ -16,6 +16,7 @@ import {
   createService,
   fact,
   ME,
+  otherFact,
   pushEvent,
   refEvent,
 } from './activity.fixture';
@@ -147,6 +148,41 @@ describe('ActivitySummaries', () => {
       [ActivityAction.CODE, [ActivityDetail.DEPENDENCIES], ['project-1', 'project-2', 'project-3']],
     ]);
     expect(collect([update(1, 5), update(1, 6), update(1, 7)])).toEqual([]);
+    expect(
+      collect([
+        { ...update(1, 5), lastCommitAt: '2026-07-01T10:00:00.000Z' },
+        update(2, 6),
+        update(3, 7),
+      ]).map(([action, , names]) => [action, names]),
+    ).toEqual([[ActivityAction.CODE, ['project-1', 'project-2', 'project-3']]]);
+    expect(
+      collect(
+        [1, 2, 3].map((id) => ({
+          ...update(id, id + 4),
+          author: 'renovate-bot',
+          facts: [
+            fact(SourceActionKind.MERGED, at(15)),
+            ...(id === 1 ? [otherFact(SourceActionKind.APPROVED, at(9))] : []),
+          ],
+        })),
+      ).map(([action, , names]) => [action, names]),
+    ).toEqual([[ActivityAction.MERGED, ['project-1', 'project-2', 'project-3']]]);
+  });
+
+  it('sums up label changes of three tasks of a project', () => {
+    const label = (minute: number) =>
+      fact(SourceActionKind.LABEL_ADDED, at(10, minute), { value: 'team::web' });
+
+    expect(summarize([issue(1, [label(1)]), issue(2, [label(2)]), issue(3, [label(3)])])).toEqual([
+      [ActivityAction.EDITED, [ActivityDetail.LABELS], [1, 2, 3]],
+    ]);
+    expect(
+      summarize([
+        issue(1, [fact(SourceActionKind.TITLE_CHANGED, at(10, 1))]),
+        issue(2, [fact(SourceActionKind.TITLE_CHANGED, at(10, 2))]),
+        issue(3, [fact(SourceActionKind.TITLE_CHANGED, at(10, 3))]),
+      ]),
+    ).toEqual([]);
   });
 
   it('sums up the same branch in several projects, but not different branches', () => {
@@ -163,6 +199,7 @@ describe('ActivitySummaries', () => {
             ref,
             refType: SourceRefType.BRANCH,
             mainBranch: false,
+            webUrl: null,
             events: [pushEvent(at(11))],
           })),
           standaloneEvents: [],
@@ -193,6 +230,7 @@ describe('ActivitySummaries', () => {
             ref,
             refType: SourceRefType.BRANCH,
             mainBranch: false,
+            webUrl: null,
             events: [refEvent(at(11), SourceEventAction.DELETED)],
           }),
         ),

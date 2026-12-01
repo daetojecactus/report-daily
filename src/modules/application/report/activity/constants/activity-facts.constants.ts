@@ -130,6 +130,11 @@ export const ACTIVITY_COMMENT_FACTS = new Set<SourceActionKind>([
   SourceActionKind.REVIEW_SUBMITTED,
 ]);
 
+export const ACTIVITY_DESIGN_FACTS = new Set<SourceActionKind>([
+  SourceActionKind.DESIGNS_ADDED,
+  SourceActionKind.DESIGNS_UPDATED,
+]);
+
 export const ACTIVITY_EDIT_DETAILS = new Map<SourceActionKind, ActivityDetail>([
   [SourceActionKind.TITLE_CHANGED, ActivityDetail.TITLE],
   [SourceActionKind.DESCRIPTION_CHANGED, ActivityDetail.DESCRIPTION],
