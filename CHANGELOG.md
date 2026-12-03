@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/daetojecactus/report-daily/compare/v1.3.0...v1.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **template:** keep links in a template sent from Telegram Desktop ([#258](https://github.com/daetojecactus/report-daily/issues/258)) ([53e307e](https://github.com/daetojecactus/report-daily/commit/53e307e4ce173927d1b814b802acbd69bb72f4c7))
+
 ## [1.3.0](https://github.com/daetojecactus/report-daily/compare/v1.2.0...v1.3.0) (2026-12-01)
 
 
