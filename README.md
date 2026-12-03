@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="Report Daily logo" width="96" align="right">
+
 # Report Daily
 
 [![CI](https://github.com/daetojecactus/report-daily/actions/workflows/ci.yml/badge.svg)](https://github.com/daetojecactus/report-daily/actions/workflows/ci.yml)
@@ -105,7 +107,7 @@ The bot reads GitLab and never writes to it.
 
 ### Telegram
 
-- **Bot.** Create it with [@BotFather](https://t.me/BotFather) and put its token into `TELEGRAM_BOT_TOKEN`.
+- **Bot.** Create it with [@BotFather](https://t.me/BotFather) and put its token into `TELEGRAM_BOT_TOKEN`. For its picture, send `/setuserpic` there with [`assets/logo-1024.png`](assets/logo-1024.png).
 - **Owners.** Put the Telegram user IDs of the owners into `OWNER_TELEGRAM_IDS`. The bot does not answer people who are not employees and shows them no menu, but writes their ID to the log: write to the bot and read the log to learn your ID.
 - **Work.** The bot polls Telegram, so it needs no public address. It answers only in private chats and keeps each person's command menu in line with their access. Employees are bound by picking them in Telegram, no ID needed.
 
@@ -113,7 +115,7 @@ The bot reads GitLab and never writes to it.
 
 The bot connects over Socket Mode and needs no public address.
 
-1. **App.** In [Slack apps](https://api.slack.com/apps) choose "Create New App", "From a manifest", pick the workspace and paste [`slack-manifest.yaml`](slack-manifest.yaml). The manifest sets Socket Mode, direct messages, the `/report-daily` command and the scopes `chat:write`, `commands`, `im:history` and `users:read`.
+1. **App.** In [Slack apps](https://api.slack.com/apps) choose "Create New App", "From a manifest", pick the workspace and paste [`slack-manifest.yaml`](slack-manifest.yaml). The manifest sets Socket Mode, direct messages, the `/report-daily` command and the scopes `chat:write`, `commands`, `im:history` and `users:read`. A manifest cannot set the icon: upload [`assets/logo-1024.png`](assets/logo-1024.png) in "Basic Information", "Display Information".
 2. **App token.** In "Basic Information", "App-Level Tokens", generate a token with the `connections:write` scope and put it into `SLACK_APP_TOKEN`.
 3. **Bot token.** Install the app to the workspace ("Install App") and put the "Bot User OAuth Token" into `SLACK_BOT_TOKEN`.
 4. **Owners.** Put the member IDs of the owners into `OWNER_SLACK_IDS`: a member's profile, the "⋮" menu, "Copy member ID".
@@ -177,7 +179,7 @@ Work summed up across several projects, such as dependency updates or the same a
 
 Any employee can write a personal template in `/settings`, "Report template"; owners and admins make shared ones in `/admin`, or make an own template shared from its card. The bot checks the syntax and shows a preview on the employee's latest report. A change of a shared template reaches everyone who picked it.
 
-Templates produce Markdown: `**bold**`, `_italic_`, `` `code` `` and `[text](url)`. Data is escaped, so a title with `*` or `_` does not break the message; a link goes in as `[{{ item.title }}]({{ item.url | raw }})`. Templates run in a sandbox without file access, stop after one second of rendering and write up to 20,000 characters; when a template fails on a day's data, that report uses Standard.
+Templates produce Markdown: `**bold**`, `_italic_`, `` `code` `` and `[text](url)`. Data is escaped, so a title with `*` or `_` does not break the message. A link goes in with the `link` filter: `{{ item.text | link: item.url }}` makes the line a link, and a line without a URL stays text. Write links this way rather than as `[…](…)`: Telegram Desktop turns `[text](url)` in a sent template into formatting and drops the link, because a Liquid expression is not a valid address. Templates run in a sandbox without file access, stop after one second of rendering and write up to 20,000 characters; when a template fails on a day's data, that report uses Standard.
 
 | Field | Value |
 | --- | --- |
@@ -196,7 +198,7 @@ Lines by category, with the date and links:
 **{{ context.dateText }}, {{ context.weekday }}**
 {% for group in context.groups %}
 _{{ group.name }}_
-{% for item in group.items %}• {% if item.url %}[{{ item.actionText }}]({{ item.url | raw }}){% else %}{{ item.text }}{% endif %}
+{% for item in group.items %}• {{ item.text | link: item.url }}
 {% endfor %}{% endfor %}
 ```
 

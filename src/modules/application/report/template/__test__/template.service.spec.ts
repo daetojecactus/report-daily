@@ -54,6 +54,20 @@ describe('TemplateService', () => {
     );
   });
 
+  it('links a line with the link filter, so a template sent from Telegram Desktop keeps its links', async () => {
+    const context = buildContext(createDay({ issues: [commented(1, 'Fix *bold* [x]')] }));
+    const line = '{% for item in context.items %}• {{ item.text | link: item.url }}{% endfor %}';
+
+    expect(service.check(line)).toBeNull();
+    expect(await service.render(line, context)).toBe(
+      '• [Прокомментировал «Fix \\*bold\\* \\[x\\]»](https://gitlab.example.com/group/project-1/-/issues/12)',
+    );
+    expect(await service.render('{{ "a_b" | link: context.missing }}', context)).toBe('a\\_b');
+    expect(
+      await service.render('{{ context.missing | link: "https://gitlab.example.com" }}', context),
+    ).toBe('');
+  });
+
   it('tells a syntax error of a template before it is saved', () => {
     expect(service.check('{% for item in context.items %}{{ item.text }}{% endfor %}')).toBeNull();
     expect(service.check('{% for item in context.items %}{{ item.text }}')).toContain('not closed');

@@ -33,5 +33,3 @@ export const PREVIEW_TARGET_NAMES: Record<SourceTargetType, string> = {
   [SourceTargetType.MILESTONE]: 'Milestone',
   [SourceTargetType.PROJECT]: 'Project',
 };
-
-export const PREVIEW_FIXTURE_EXTENSION = '.json';

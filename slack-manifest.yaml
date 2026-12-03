@@ -1,7 +1,7 @@
 display_information:
   name: Report Daily
   description: Daily work reports from your team activity
-  background_color: '#1f2933'
+  background_color: '#141518'
 features:
   app_home:
     home_tab_enabled: false

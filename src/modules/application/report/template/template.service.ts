@@ -4,6 +4,7 @@ import { Liquid } from 'liquidjs';
 import { getErrorMessage } from 'src/common/utils/error.util';
 import { escapeMarkdown } from 'src/common/utils/markdown.util';
 import {
+  TEMPLATE_LINK_FILTER,
   TEMPLATE_MEMORY_LIMIT,
   TEMPLATE_PARSE_LIMIT,
   TEMPLATE_RENDER_LIMIT_MS,
@@ -32,7 +33,12 @@ export class TemplateService {
     outputEscape: (value: unknown) => escapeMarkdown(this.toText(value)),
   });
 
-  constructor(private readonly templateRepository: TemplateRepository) {}
+  constructor(private readonly templateRepository: TemplateRepository) {
+    this.liquid.registerFilter(TEMPLATE_LINK_FILTER, {
+      handler: (text: unknown, url: unknown) => this.toLink(text, url),
+      raw: true,
+    });
+  }
 
   find(filter?: SQL) {
     return this.templateRepository.find(filter);
@@ -123,6 +129,11 @@ export class TemplateService {
 
   private renderSource(source: string, context: ReportContext) {
     return this.liquid.parseAndRender(source, { context }) as Promise<string>;
+  }
+
+  private toLink(text: unknown, url: unknown) {
+    const content = escapeMarkdown(this.toText(text));
+    return content && typeof url === 'string' && url ? `[${content}](${url})` : content;
   }
 
   private toText(value: unknown): string {
