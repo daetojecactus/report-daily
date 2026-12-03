@@ -182,7 +182,7 @@ export const ruCommon: CommonLocale = {
     askName: (max) => `Как назвать шаблон? Название видно в списке, до ${max} символов.`,
     nameInvalid: (max) => `Название должно быть от 1 до ${max} символов.`,
     askBody: (name, max) =>
-      `**${name}**\nПришлите текст шаблона на Liquid, до ${max} символов.\nПроекты: \`context.projects\`, у проекта \`name\` и строки \`items\`.\nСтрока: \`text\`, \`title\`, \`action\`, \`url\`.\nПример:\n\`{% for project in context.projects %}{{ project.name }}:\n{% for item in project.items %}• {{ item.text }}\n{% endfor %}{% endfor %}\`\nВсе поля: README, раздел «Report templates».`,
+      `**${name}**\nПришлите текст шаблона на Liquid, до ${max} символов.\nПроекты: \`context.projects\`, у проекта \`name\` и строки \`items\`.\nСтрока: \`text\`, \`title\`, \`action\`, \`url\`; со ссылкой — \`{{ item.text | link: item.url }}\`.\nПример:\n\`{% for project in context.projects %}{{ project.name }}:\n{% for item in project.items %}• {{ item.text }}\n{% endfor %}{% endfor %}\`\nВсе поля: README, раздел «Report templates».`,
     bodyInvalid: (max) => `Текст шаблона должен быть от 1 до ${max} символов.`,
     syntaxError: (error) => `В шаблоне ошибка: ${error}. Исправьте и пришлите текст ещё раз.`,
     renderError: (error) =>

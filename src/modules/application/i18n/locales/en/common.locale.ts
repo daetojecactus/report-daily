@@ -186,7 +186,7 @@ export const enCommon: CommonLocale = {
       `What should the template be called? The name shows in the list, up to ${max} characters.`,
     nameInvalid: (max) => `The name must be 1 to ${max} characters long.`,
     askBody: (name, max) =>
-      `**${name}**\nSend the template text in Liquid, up to ${max} characters.\nProjects: \`context.projects\`, a project has \`name\` and lines \`items\`.\nLine: \`text\`, \`title\`, \`action\`, \`url\`.\nExample:\n\`{% for project in context.projects %}{{ project.name }}:\n{% for item in project.items %}• {{ item.text }}\n{% endfor %}{% endfor %}\`\nAll fields: README, section "Report templates".`,
+      `**${name}**\nSend the template text in Liquid, up to ${max} characters.\nProjects: \`context.projects\`, a project has \`name\` and lines \`items\`.\nLine: \`text\`, \`title\`, \`action\`, \`url\`; with a link, \`{{ item.text | link: item.url }}\`.\nExample:\n\`{% for project in context.projects %}{{ project.name }}:\n{% for item in project.items %}• {{ item.text }}\n{% endfor %}{% endfor %}\`\nAll fields: README, section "Report templates".`,
     bodyInvalid: (max) => `The template text must be 1 to ${max} characters long.`,
     syntaxError: (error) => `The template has an error: ${error}. Fix it and send the text again.`,
     renderError: (error) =>

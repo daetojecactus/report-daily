@@ -10,6 +10,8 @@ export const TEMPLATE_STANDARD = `{%- for project in context.projects -%}
 {% endunless -%}
 {%- endfor -%}`;
 
+export const TEMPLATE_LINK_FILTER = 'link';
+
 export const TEMPLATE_PARSE_LIMIT = 100_000;
 
 export const TEMPLATE_RENDER_LIMIT_MS = 1_000;
