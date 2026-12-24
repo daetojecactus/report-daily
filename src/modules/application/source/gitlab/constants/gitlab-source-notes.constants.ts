@@ -75,7 +75,7 @@ export const GITLAB_SOURCE_NOTE_ACTIONS: SourceNoteAction[] = [
 
 export const GITLAB_SOURCE_KNOWN_NOTES = [
   /^added \d+ commits?\b/,
-  /^mentioned in (?:merge request|issue|epic|work item)\b/,
+  /^mentioned in (?:merge request|issue|epic|work item|task)\b/,
   /^changed target branch from/,
   /^reset approvals from/,
   /^made the (?:issue|item|work item|merge request) (?:confidential|visible to everyone)/,

@@ -4,7 +4,6 @@
   "compilerOptions": {
     "builder": "swc",
     "tsConfigPath": "tsconfig.build.json",
-    "deleteOutDir": true,
     "assets": [
       {
         "include": "modules/infrastructure/database/migrations/**/*",

@@ -21,7 +21,7 @@ Self-hosted bot that turns GitLab activity into daily work reports in Telegram a
 
 ## Requirements
 
-- Docker with Compose, or Node.js 26, PostgreSQL 18 and Redis 8.
+- Docker with Compose, or Node.js 26 (26.15.1 or later), PostgreSQL 18 and Redis 8.
 - A GitLab token, see [GitLab](#gitlab).
 - A Telegram bot, a Slack app, or both, see [Telegram](#telegram) and [Slack](#slack).
 - Optionally, the Claude API or an OpenAI-compatible API, see [AI](#ai).
@@ -104,6 +104,7 @@ The bot reads GitLab and never writes to it.
 - **Account.** A service account with the Reporter role in the groups the team works in. The bot sees only what this account sees.
 - **Token scopes.** `read_api` and `read_user`.
 - **Profiles.** Employees' GitLab profiles must be public: GitLab hides the activity of a private profile. The bot warns about it in the employee's card.
+- **Company CA.** If GitLab is signed by a company certificate authority, put its certificate as a `.pem` file into `certs/`, set `NODE_EXTRA_CA_CERTS=/app/certs/<file>.pem` in `.env` and [build the image from the sources](#installation).
 
 ### Telegram
 
@@ -266,7 +267,7 @@ On `SIGTERM` the bot stops taking new work and gives the running jobs up to 10 s
 
 ## Development
 
-Node.js 26, pnpm 12 and Docker. Use a separate test bot or Slack workspace. The conventions and the pull request flow are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Node.js 26 (26.15.1 or later), pnpm 12 and Docker. Use a separate test bot or Slack workspace. The conventions and the pull request flow are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 pnpm install
