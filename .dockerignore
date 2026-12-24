@@ -1,6 +1,7 @@
 *
 !LICENSE
 !NOTICE
+!certs*
 !nest-cli.json
 !package.json
 !pnpm-lock.yaml
@@ -11,3 +12,5 @@
 **/.env
 **/.env.*
 **/__test__
+certs/*
+!certs/*.pem

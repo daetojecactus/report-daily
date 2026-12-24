@@ -1109,6 +1109,7 @@ describe('GitLabSourceBuilder', () => {
         notes: [
           ownNote('added 2 commits\n\n* abc1234 - fix', 9),
           ownNote('mentioned in merge request !15', 10),
+          ownNote('mentioned in task team/backend#17', 10),
           ownNote('changed target branch from `develop` to `main`', 11),
           ownNote('made the item visible to everyone', 11),
           ownNote('marked the checklist item **Проверить оплату** as completed', 12),

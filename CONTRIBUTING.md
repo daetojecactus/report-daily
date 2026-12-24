@@ -4,7 +4,7 @@ Issues and pull requests are welcome. For a larger change, open an issue first t
 
 ## Setup
 
-Node.js 26, pnpm 12 and Docker. Use a test GitLab token and a separate test bot or Slack workspace: see [Development](README.md#development).
+Node.js 26 (26.15.1 or later), pnpm 12 and Docker. Use a test GitLab token and a separate test bot or Slack workspace: see [Development](README.md#development).
 
 Before a pull request, run the checks; the integration tests start PostgreSQL and Redis in Docker:
 
