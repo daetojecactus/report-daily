@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.2](https://github.com/daetojecactus/report-daily/compare/v1.3.1...v1.3.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update the dependencies to their newest versions older than 14 days ([fe2c58d](https://github.com/daetojecactus/report-daily/commit/fe2c58da84b12e30033c4316c7ce66047b3d55c4))
+* **docker:** run on Node.js 26.15.1, which fixes a critical flaw in V8 ([fe2c58d](https://github.com/daetojecactus/report-daily/commit/fe2c58da84b12e30033c4316c7ce66047b3d55c4))
+* **docker:** take the CA certificate of a company GitLab from certs/ in an image built from the sources ([fe2c58d](https://github.com/daetojecactus/report-daily/commit/fe2c58da84b12e30033c4316c7ce66047b3d55c4))
+* **docker:** take the security fixes of the Alpine packages when the image is built ([fe2c58d](https://github.com/daetojecactus/report-daily/commit/fe2c58da84b12e30033c4316c7ce66047b3d55c4))
+
 ## [1.3.1](https://github.com/daetojecactus/report-daily/compare/v1.3.0...v1.3.1) (2026-12-03)
 
 
